@@ -57,6 +57,21 @@ describe("BarSeries", () => {
     expect(text).toContain("2h 15m");
   });
 
+  it("scales the axis to include a projection taller than every measured day", () => {
+    const { container } = render(BarSeries, {
+      bars: [
+        { label: "11-01", value: 10, display: "¥10.00" },
+        { label: "11-02", value: 40, display: "¥40.00", projected: true },
+      ],
+    });
+    // A projection above the measured maximum must still fit under the top of
+    // the plot. Leaving it out of the scale put it above `top`, where the SVG
+    // clipped it away.
+    expect(container.textContent).toContain("40");
+    const projected = container.querySelector("rect.bar.projected");
+    expect(Number(projected.getAttribute("y"))).toBeGreaterThanOrEqual(0);
+  });
+
   it("keeps the blank day's slot, so the axis does not close the gap", () => {
     const { container } = render(BarSeries, { bars });
     // Every bar is positioned from its index; index 2 has no rect but the

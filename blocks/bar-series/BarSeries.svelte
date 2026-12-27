@@ -37,12 +37,12 @@
     axisFormat = (v) => String(Math.round(v * 100) / 100),
   } = $props();
 
-  // Only measured values set the scale. A projection that overshoots the axis
-  // would flatten every real day to make room for a guess.
+  // Every bar with a value sets the scale, projected ones included. Today's
+  // projected full-day spend (and today's in-progress token count) can exceed
+  // any completed day; leaving it out pushed that bar above `top`, where the
+  // SVG clipped it off the top of the chart.
   const values = $derived(
-    bars
-      .filter((bar) => !bar.projected && bar.value != null)
-      .map((bar) => Number(bar.value)),
+    bars.filter((bar) => bar.value != null).map((bar) => Number(bar.value)),
   );
   const maxValue = $derived(Math.max(1, ...values));
   const step = $derived(niceStep(maxValue / 4));
